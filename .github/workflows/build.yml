@@ -1,0 +1,27 @@
+name: Bauen und testen
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Konfigurieren
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Bauen
+        run: cmake --build build --config Release --parallel
+      - name: Testen
+        run: ctest --test-dir build -C Release --output-on-failure
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen und testen
+        run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
