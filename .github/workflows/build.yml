@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -16,6 +19,31 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Testen
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Paket packen
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path paket/Filter/Lizenzen | Out-Null
+          Copy-Item build/Release/Filter.exe paket/Filter/
+          Copy-Item README.md, CHANGES.md, LICENSE paket/Filter/
+          Copy-Item third_party/rnnoise/COPYING paket/Filter/Lizenzen/RNNoise-BSD.txt
+          Copy-Item third_party/imgui/LICENSE.txt paket/Filter/Lizenzen/DearImGui-MIT.txt
+          Copy-Item third_party/fonts/OFL-1.1.txt paket/Filter/Lizenzen/Schriften-OFL.txt
+          Compress-Archive -Path paket/Filter -DestinationPath Filter-Windows.zip -Force
+      - name: Als Build-Ergebnis ablegen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Filter-Windows
+          path: paket/Filter
+      - name: Als Vorabversion veröffentlichen
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete aktuell --yes --cleanup-tag || true
+          gh release create aktuell Filter-Windows.zip --prerelease --target "${GITHUB_SHA}" \
+            --title "Filter – aktueller Stand" \
+            --notes "Wird bei jeder Änderung automatisch neu gebaut. ZIP herunterladen, entpacken, Filter.exe starten. Stand: ${GITHUB_SHA::7}"
   linux:
     runs-on: ubuntu-latest
     steps:

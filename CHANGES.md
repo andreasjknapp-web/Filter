@@ -22,3 +22,15 @@ Die Messwerte stammen aus `tests/test_filter_fixes.cpp`, einmal gegen den Origin
 - `noise_blanker.{h,cpp}`: Störaustaster aus `general_rx.cpp` als eigene Klasse, Verhalten unverändert.
 - `auto_notch.h`: Tonverfolger aus `audio_cleanup.cpp` in eine eigene Datei verschoben, damit beide Ketten ihn nutzen.
 - `std::popcount` statt `__builtin_popcount`, damit Visual Studio den Code übersetzt.
+
+## Stufe 2: Programm (Audio-Modus)
+
+- Windows-Programm `Filter.exe` (Win32 + Direct3D 11 + Dear ImGui 1.92.2b), keine Installation, keine Laufzeitbibliotheken nötig.
+- Audio-Engine mit miniaudio: Eingang und Ausgang frei wählbar, Puffer zwischen beiden (einstellbare Verzögerung 20–300 ms).
+  Reihenfolge wie in OnAir: Klangbereinigung → Filterkette → Lautstärke.
+- Oberfläche: Spektrum vorher/nachher, Pegelanzeigen, Zustand (Squelch, Rauschsperre, Rauschminderung, AGC), alle Regler beider Ketten,
+  A/B-Umschalter „Gefiltert / Original“.
+- Einstellungen werden in `%APPDATA%\Filter\filter.ini` gespeichert.
+- RNNoise: Arrays variabler Länge durch feste Größen ersetzt (Visual Studio kennt keine VLAs).
+- Bekannte Grenze: Laufen Eingang und Ausgang mit leicht verschiedenen Taktraten, gleicht Filter das durch gelegentliches Verwerfen bzw. kurzes
+  Nachfüllen aus (bei 0,5 % Taktunterschied etwa alle 12 s). Eine Abtastratenanpassung folgt später.

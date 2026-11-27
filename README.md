@@ -2,7 +2,18 @@
 
 Klang- und Rauschfilter für Funkempfang, herausgelöst aus [OnAir](https://github.com/adswill/OnAir) (Kristijonas Adomaitis und Mitwirkende, GPLv3), mit behobenen Fehlern.
 
-**Stand: Stufe 1 von 5** – die Filterbibliothek mit Tests. Die Bedienoberfläche (Audio-Modus, IQ-Modus mit RTL-SDR) folgt in den nächsten Stufen.
+**Stand: Stufe 2 von 5** – Windows-Programm im Audio-Modus: Ton aus einem Audiogerät (z. B. virtuelles Audiokabel vom SDR-Programm) läuft durch alle Klangfilter und geht auf Lautsprecher oder Kopfhörer. Der IQ-Modus mit RTL-SDR folgt in Stufe 3.
+
+## Herunterladen und starten
+
+1. Auf GitHub unter **Releases** → „Filter – aktueller Stand“ die Datei `Filter-Windows.zip` herunterladen.
+2. Entpacken und `Filter.exe` starten (keine Installation nötig). Windows zeigt beim ersten Start evtl. „Der Computer wurde durch Windows geschützt“ – auf „Weitere Informationen“ → „Trotzdem ausführen“ klicken (das Programm ist nicht signiert).
+3. Links unter **Audio** den **Eingang** wählen (z. B. „CABLE Output“, wenn dein SDR-Programm auf das virtuelle Audiokabel ausgibt) und den **Ausgang** (Lautsprecher).
+4. Oben auf **Start** drücken. Mit **Gefiltert / Original** hörst du sofort den Unterschied.
+
+Tipp: Ein virtuelles Audiokabel gibt es kostenlos z. B. als „VB-Audio Virtual Cable“. Im SDR-Programm stellst du als Audioausgang „CABLE Input“ ein, in Filter als Eingang „CABLE Output“.
+
+Die Einstellungen speichert Filter in `%APPDATA%\Filter\filter.ini`.
 
 ## Bausteine
 
@@ -27,7 +38,7 @@ Siehe [CHANGES.md](CHANGES.md). Kurz:
 
 ## Bauen
 
-Voraussetzungen: CMake 3.20+, ein C++20-Compiler (Visual Studio 2022, GCC 11+ oder Clang 14+).
+Voraussetzungen: CMake 3.20+, ein C++20-Compiler (Visual Studio 2022 oder neuer; unter Linux GCC 11+ / Clang 14+ für Bibliothek, Tests und das Vorschau-Werkzeug).
 
 ```
 cmake -S . -B build
@@ -37,7 +48,14 @@ ctest --test-dir build -C Release --output-on-failure
 
 Unter Windows baut GitHub Actions bei jeder Änderung automatisch (siehe `.github/workflows/build.yml`).
 
+## Aufbau
+
+- `lib/` – die Filterbibliothek (aus OnAir)
+- `app/` – das Programm: Audio-Engine (`engine.cpp`, miniaudio), Oberfläche (`ui.cpp`, Dear ImGui), Einstellungen, Windows-Fenster (`main_win32.cpp`, Direct3D 11)
+- `tools/preview.cpp` – zeichnet die Oberfläche ohne Bildschirm als PNG (zum Prüfen)
+- `tests/` – Tests der Filter und der Engine
+
 ## Lizenz
 
-GPL-3.0-or-later (wie OnAir), siehe [LICENSE](LICENSE). RNNoise steht unter BSD-3-Clause (`third_party/rnnoise/COPYING`).
+GPL-3.0-or-later (wie OnAir), siehe [LICENSE](LICENSE). RNNoise steht unter BSD-3-Clause (`third_party/rnnoise/COPYING`), Dear ImGui unter MIT, miniaudio unter MIT-0 / Public Domain, die Schriften Inter und JetBrains Mono unter der SIL Open Font License 1.1.
 Die Filter stammen aus OnAir: https://github.com/adswill/OnAir – jede geänderte Stelle ist im Code mit „Filter fix“ bzw. „Filter:“ markiert.
