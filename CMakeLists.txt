@@ -8,6 +8,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 if(MSVC)
   add_compile_definitions(_USE_MATH_DEFINES NOMINMAX)
+  add_compile_options(/utf-8)
+  # static C/C++ runtime for every target: Filter.exe runs without the Visual C++ redistributable
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
 # RNNoise (BSD-3-Clause, Xiph.Org / Mozilla), vendored as in OnAir
@@ -51,11 +54,6 @@ if(FILTER_BUILD_APP)
     add_executable(Filter WIN32 app/main_win32.cpp app/filter.rc
       third_party/imgui/backends/imgui_impl_win32.cpp third_party/imgui/backends/imgui_impl_dx11.cpp)
     target_link_libraries(Filter PRIVATE filterapp d3d11 dxgi d3dcompiler dwmapi)
-    if(MSVC)
-      target_compile_options(Filter PRIVATE /utf-8)
-      target_compile_options(filterapp PRIVATE /utf-8)
-      set_property(TARGET Filter filterapp filterlib imgui rnnoise PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-    endif()
   else()
     add_executable(filter_preview tools/preview.cpp)
     target_include_directories(filter_preview PRIVATE third_party/stb)
