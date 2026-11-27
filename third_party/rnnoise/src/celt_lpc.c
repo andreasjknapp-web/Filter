@@ -30,6 +30,8 @@
 #endif
 
 #include "celt_lpc.h"
+
+#define RNN_AUTOCORR_N_MAX 1024
 #include "arch.h"
 #include "common.h"
 #include "pitch.h"
@@ -101,8 +103,9 @@ int rnn_autocorr(
    int fastN=n-lag;
    int shift;
    const opus_val16 *xptr;
-   opus_val16 xx[n];
+   opus_val16 xx[RNN_AUTOCORR_N_MAX];   /* Filter: fixed size instead of a VLA (MSVC); RNNoise calls it with 864 */
    celt_assert(n>0);
+   celt_assert(n<=RNN_AUTOCORR_N_MAX);
    celt_assert(overlap>=0);
    if (overlap == 0)
    {

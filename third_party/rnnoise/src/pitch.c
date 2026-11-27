@@ -36,6 +36,11 @@
 #endif
 
 #include "pitch.h"
+
+/* Filter: upper bounds of the buffers that were variable-length arrays (RNNoise calls with 960 / 588 / 768). */
+#define RNN_PITCH_LEN_MAX 960
+#define RNN_PITCH_MAXP_MAX 588
+#define RNN_MAX_PERIOD_MAX 768
 #include "common.h"
 #include "celt_lpc.h"
 #include "math.h"
@@ -294,9 +299,11 @@ void rnn_pitch_search(const opus_val16 *x_lp, opus_val16 *y,
    celt_assert(max_pitch>0);
    lag = len+max_pitch;
 
-   opus_val16 x_lp4[len>>2];
-   opus_val16 y_lp4[lag>>2];
-   opus_val32 xcorr[max_pitch>>1];
+   /* Filter: fixed sizes instead of variable-length arrays (MSVC has none). Bounds for RNNoise's only call: len 960, max_pitch 588. */
+   opus_val16 x_lp4[RNN_PITCH_LEN_MAX>>2];
+   opus_val16 y_lp4[(RNN_PITCH_LEN_MAX+RNN_PITCH_MAXP_MAX)>>2];
+   opus_val32 xcorr[RNN_PITCH_MAXP_MAX>>1];
+   celt_assert(len <= RNN_PITCH_LEN_MAX && max_pitch <= RNN_PITCH_MAXP_MAX);
 
    /* Downsample by 2 again */
    for (j=0;j<len>>2;j++)
@@ -440,7 +447,8 @@ opus_val16 rnn_remove_doubling(opus_val16 *x, int maxperiod, int minperiod,
       *T0_=maxperiod-1;
 
    T = T0 = *T0_;
-   opus_val32 yy_lookup[maxperiod+1];
+   opus_val32 yy_lookup[RNN_MAX_PERIOD_MAX/2+1];   /* Filter: fixed size instead of a VLA (MSVC); maxperiod is halved above */
+   celt_assert(maxperiod <= RNN_MAX_PERIOD_MAX/2);
    dual_inner_prod(x, x, x-T0, N, &xx, &xy);
    yy_lookup[0] = xx;
    yy=xx;
